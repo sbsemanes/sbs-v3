@@ -419,8 +419,9 @@
     .report-table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }
     .report-table td, .report-table th { border: 1px solid #000; padding: 6px 10px; font-size: 0.85rem; }
     .report-table th { background: #f1f5f9; width: 28%; text-align: left; }
-    .report-images { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px; }
-    .report-images img { width: 100%; height: 160px; object-fit: cover; border: 1px solid #ccc; border-radius: 4px; display: block; }
+    .report-images { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 10px; }
+    .report-img-slot { border: 1px solid #cbd5e1; border-radius: 6px; height: 160px; background: #f8fafc; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #94a3b8; font-size: 0.78rem; font-weight: 600; }
+    .report-images img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     @media print {
       @page { size: A4 portrait; margin: 12mm; }
@@ -2842,17 +2843,22 @@
 
       const imgBox = document.getElementById('rptImagesContainer');
       imgBox.innerHTML = '';
-      const imgs = [item.gambar1, item.gambar2, item.gambar3]
-        .map(g => SemanesSecurity.sanitizeImageUrl(g))
-        .filter(Boolean);
+      document.getElementById('rptImagesWrap').style.display = 'block';
+      const imgs = [item.gambar1, item.gambar2, item.gambar3].map(g => {
+        if (!g) return '';
+        const s = String(g).trim();
+        return /^[-\w]{25,}$/.test(s) ? `https://drive.google.com/thumbnail?id=${s}&sz=w1000` : SemanesSecurity.sanitizeImageUrl(s);
+      });
 
-      if (imgs.length > 0) {
-        document.getElementById('rptImagesWrap').style.display = 'block';
-        imgs.forEach(url => {
+      [0, 1, 2].forEach(idx => {
+        const slot = document.createElement('div');
+        slot.className = 'report-img-slot';
+        const url = imgs[idx];
+        if (url) {
           const directImgUrl = formatDriveThumbnail(url);
           const im = document.createElement('img');
           im.src = directImgUrl;
-          im.alt = "Foto Laporan Aktiviti";
+          im.alt = `Foto Laporan Aktiviti ${idx + 1}`;
           im.referrerPolicy = "no-referrer";
           const idMatch = url.match(/[-\w]{25,}/);
           if (idMatch) {
@@ -2863,14 +2869,17 @@
               } else if (!this.dataset.triedUc) {
                 this.dataset.triedUc = '1';
                 this.src = `https://drive.google.com/uc?export=view&id=${idMatch[0]}`;
+              } else {
+                slot.innerHTML = '<span>Gambar tidak dapat dimuatkan</span>';
               }
             };
           }
-          imgBox.appendChild(im);
-        });
-      } else {
-        document.getElementById('rptImagesWrap').style.display = 'none';
-      }
+          slot.appendChild(im);
+        } else {
+          slot.innerHTML = '<span>Tiada Gambar</span>';
+        }
+        imgBox.appendChild(slot);
+      });
 
       openModal('viewReportModal');
     }
