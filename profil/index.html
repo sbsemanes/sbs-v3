@@ -865,7 +865,7 @@
       const sKelas = document.getElementById('filterKelas').value.toLowerCase().trim();
 
       const filtered = globalMuridData.filter(m => {
-        const matchNama = !q || m.nama.toLowerCase().includes(q);
+        const matchNama = !q || (m.nama || '').toLowerCase().includes(q);
         const matchTahun = !sTahun || (m.tahun || '').toString().trim() === sTahun;
         const matchKelas = !sKelas || (m.kelas || '').toLowerCase().trim() === sKelas;
         return matchNama && matchTahun && matchKelas;
@@ -897,7 +897,7 @@
         let avatarHtml = '';
         const safeImg = SemanesSecurity.sanitizeImageUrl(m.gambar);
         if (safeImg) {
-          avatarHtml = `<img src="${esc(safeImg)}" alt="${esc(m.nama)}" loading="lazy">`;
+          avatarHtml = `<img src="${esc(safeImg)}" alt="${esc(m.nama)}" loading="lazy" referrerpolicy="no-referrer">`;
         } else {
           const initials = (m.nama || '').split(' ').map(n => n[0]).slice(0, 2).join('');
           avatarHtml = `<div class="avatar-initials">${esc(initials)}</div>`;
@@ -973,11 +973,12 @@
           ${tasmikSectionHtml}
 
           <div class="card-footer-action">
-            <button class="btn-card-view" onclick="viewStudentModal(${Number(m.id)})">
+            <button class="btn-card-view" data-id="${esc(m.id)}">
               <i class="fas fa-id-card"></i> Lihat & Cetak Profil
             </button>
           </div>
         `;
+        card.querySelector('.btn-card-view').addEventListener('click', () => viewStudentModal(m.id));
         container.appendChild(card);
       });
     }
@@ -1008,9 +1009,9 @@
 
       // Paparan Gambar Murid di Tengah Atas
       const photoBox = document.getElementById('mPhotoContainer');
-      const safePhoto = SemanesSecurity.sanitizeImageUrl(m.gambar);
-      if (safePhoto) {
-        photoBox.innerHTML = `<img src="${esc(safePhoto)}" alt="${esc(m.nama)}">`;
+      const safeImg = SemanesSecurity.sanitizeImageUrl(m.gambar);
+      if (safeImg) {
+        photoBox.innerHTML = `<img src="${esc(safeImg)}" alt="${esc(m.nama)}" referrerpolicy="no-referrer">`;
       } else {
         photoBox.innerHTML = `<div class="print-photo-placeholder">Tiada Gambar</div>`;
       }
