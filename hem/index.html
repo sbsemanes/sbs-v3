@@ -2806,7 +2806,9 @@
 
       const imgBox = document.getElementById('rptImagesContainer');
       imgBox.innerHTML = '';
-      const imgs = [item.gambar1, item.gambar2, item.gambar3].filter(g => g && g.startsWith('http'));
+      const imgs = [item.gambar1, item.gambar2, item.gambar3]
+        .map(g => SemanesSecurity.sanitizeImageUrl(g))
+        .filter(Boolean);
 
       if (imgs.length > 0) {
         document.getElementById('rptImagesWrap').style.display = 'block';
@@ -2815,7 +2817,6 @@
           const im = document.createElement('img');
           im.src = directImgUrl;
           im.alt = "Foto Laporan Aktiviti";
-          im.crossOrigin = "anonymous";
           im.referrerPolicy = "no-referrer";
           imgBox.appendChild(im);
         });
