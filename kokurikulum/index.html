@@ -445,8 +445,9 @@
     .report-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
     .report-table td, .report-table th { border: 1px solid #000; padding: 6px 8px; font-size: 0.82rem; }
     .report-table th { background: #f1f5f9; width: 30%; text-align: left; }
-    .report-images { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
-    .report-images img { width: 100%; height: 150px; object-fit: cover; border: 1px solid #ccc; border-radius: 4px; display: block; }
+    .report-images { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    .report-img-slot { border: 1px solid #cbd5e1; border-radius: 6px; height: 150px; background: #f8fafc; display: flex; align-items: center; justify-content: center; overflow: hidden; color: #94a3b8; font-size: 0.78rem; font-weight: 600; }
+    .report-images img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
     @media print {
       @page { size: A4 portrait; margin: 12mm; }
@@ -2867,6 +2868,7 @@
       const item = globalKokoData.laporanMingguan.find(m => m.id === id);
       if (!item) return;
 
+      document.getElementById('rptModalTitle').innerHTML = '<i class="fas fa-file-invoice"></i> Paparan Laporan Mingguan Kokurikulum';
       document.getElementById('rptHeading').innerText = "LAPORAN MINGGUAN KOKURIKULUM";
       document.getElementById('rptSubheading').innerText = `Sesi: ${item.sesi} | Perjumpaan Kali Ke-${item.perjumpaan}`;
       document.getElementById('rptPelaporName').innerText = item.disediakanOleh || 'Guru SK Mantin';
@@ -2891,6 +2893,7 @@
       const item = globalKokoData.laporanPencapaian.find(p => p.id === id);
       if (!item) return;
 
+      document.getElementById('rptModalTitle').innerHTML = '<i class="fas fa-trophy"></i> Paparan Laporan Pencapaian Kokurikulum';
       document.getElementById('rptHeading').innerText = "LAPORAN PENCAPAIAN KOKURIKULUM";
       document.getElementById('rptSubheading').innerText = `Sesi Persekolahan: ${item.sesi}`;
       document.getElementById('rptPelaporName').innerText = item.penyelaras || 'Guru Penyelaras';
@@ -2907,21 +2910,34 @@
       openModal('viewReportModal');
     }
 
+    function normalizeReportImage(raw) {
+      if (!raw) return '';
+      const str = String(raw).trim();
+      if (/^[-\w]{25,}$/.test(str)) {
+        return `https://drive.google.com/thumbnail?id=${str}&sz=w1000`;
+      }
+      return SemanesSecurity.sanitizeImageUrl(str);
+    }
+
     function renderReportImages(imgs) {
       const imgBox = document.getElementById('rptImagesContainer');
+      const wrap = document.getElementById('rptImagesWrap');
       imgBox.innerHTML = '';
-      const valid = (imgs || [])
-        .map(g => SemanesSecurity.sanitizeImageUrl(g))
-        .filter(Boolean);
-      if (valid.length > 0) {
-        document.getElementById('rptImagesWrap').style.display = 'block';
-        valid.forEach(url => {
-          const directThumbnail = formatDriveThumbnail(url);
+      wrap.style.display = 'block';
+
+      const slots = [0, 1, 2];
+      slots.forEach(idx => {
+        const slot = document.createElement('div');
+        slot.className = 'report-img-slot';
+        const rawUrl = (imgs && imgs[idx]) ? normalizeReportImage(imgs[idx]) : '';
+
+        if (rawUrl) {
+          const directThumbnail = formatDriveThumbnail(rawUrl);
           const im = document.createElement('img');
           im.src = directThumbnail;
-          im.alt = "Foto Laporan Kokurikulum";
+          im.alt = `Foto Laporan Kokurikulum ${idx + 1}`;
           im.referrerPolicy = "no-referrer";
-          const idMatch = url.match(/[-\w]{25,}/);
+          const idMatch = rawUrl.match(/[-\w]{25,}/);
           if (idMatch) {
             im.onerror = function() {
               if (!this.dataset.triedLh3) {
@@ -2930,14 +2946,17 @@
               } else if (!this.dataset.triedUc) {
                 this.dataset.triedUc = '1';
                 this.src = `https://drive.google.com/uc?export=view&id=${idMatch[0]}`;
+              } else {
+                slot.innerHTML = '<span>Gambar tidak dapat dimuatkan</span>';
               }
             };
           }
-          imgBox.appendChild(im);
-        });
-      } else {
-        document.getElementById('rptImagesWrap').style.display = 'none';
-      }
+          slot.appendChild(im);
+        } else {
+          slot.innerHTML = '<span>Tiada Gambar</span>';
+        }
+        imgBox.appendChild(slot);
+      });
     }
 
     function downloadCSV(csvContent, fileName) {
