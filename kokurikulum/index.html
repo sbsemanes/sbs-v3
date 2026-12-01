@@ -2874,7 +2874,9 @@
     function renderReportImages(imgs) {
       const imgBox = document.getElementById('rptImagesContainer');
       imgBox.innerHTML = '';
-      const valid = (imgs || []).filter(g => g && g.startsWith('http'));
+      const valid = (imgs || [])
+        .map(g => SemanesSecurity.sanitizeImageUrl(g))
+        .filter(Boolean);
       if (valid.length > 0) {
         document.getElementById('rptImagesWrap').style.display = 'block';
         valid.forEach(url => {
@@ -2882,7 +2884,6 @@
           const im = document.createElement('img');
           im.src = directThumbnail;
           im.alt = "Foto Laporan Kokurikulum";
-          im.crossOrigin = "anonymous";
           im.referrerPolicy = "no-referrer";
           imgBox.appendChild(im);
         });
