@@ -62,9 +62,12 @@ window.SemanesSecurity = {
       const maxMb = Math.round(maxBytes / (1024 * 1024));
       return { valid: false, message: `Saiz fail "${file.name}" melebihi had ${maxMb}MB.` };
     }
+    if (file.type && file.type.startsWith("image/")) {
+      return { valid: true };
+    }
     const allowedExt = imageOnly
-      ? /\.(jpe?g|png|gif|webp)$/i
-      : /\.(pdf|docx?|xlsx?|pptx?|jpe?g|png|gif|webp|txt|csv)$/i;
+      ? /\.(jpe?g|png|gif|webp|heic|heif)$/i
+      : /\.(pdf|docx?|xlsx?|pptx?|jpe?g|png|gif|webp|heic|heif|txt|csv)$/i;
     if (!allowedExt.test(file.name || "")) {
       return { valid: false, message: `Jenis fail "${file.name}" tidak dibenarkan.` };
     }
